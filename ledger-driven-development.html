@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger-Driven Development: Spec-Code Co-evolution with Revertible Creativity</title>
+<meta name="author" content="Dr. Ishantha Siribaddana"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root { --ink:#0f172a; --muted:#5b6b82; --line:#e2e8f0;
+    --blue:#3a6ea5; --blue-d:#1c3d5a; --amber:#b58900; }
+  * { box-sizing:border-box; }
+  html { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { font-family:'Inter',system-ui,sans-serif; color:var(--ink);
+    background:#f1f5f9; margin:0; font-size:15px; line-height:1.62; }
+  .paper { max-width:900px; margin:0 auto; background:#fff; }
+  .cover { background:linear-gradient(140deg,#0f172a 0%,#1c3d5a 45%,#2b5f8a 100%);
+    color:#fff; padding:56px 60px 44px; position:relative; overflow:hidden; }
+  .cover:after { content:""; position:absolute; right:-90px; top:-90px; width:320px; height:320px;
+    border-radius:50%; background:radial-gradient(circle,rgba(181,137,0,.34),transparent 68%); }
+  .kicker { font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+    color:#9dc0e0; font-weight:600; margin-bottom:20px; }
+  .cover h1 { font-family:'Source Serif 4',Georgia,serif; font-weight:700;
+    font-size:40px; line-height:1.16; margin:0 0 18px; letter-spacing:-.5px; }
+  .cover h1 em { color:#ffd479; font-style:normal; }
+  .tagline { font-family:'Source Serif 4',Georgia,serif; font-style:italic; font-size:19px;
+    color:#cfe2f3; border-left:3px solid var(--amber); padding-left:16px; margin:0 0 30px; }
+  .cover-meta { display:flex; flex-wrap:wrap; gap:10px 34px; font-size:13px; }
+  .cover-meta div span { display:block; }
+  .cm-k { color:#8fb4d6; font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; font-weight:600; }
+  .cm-v { color:#fff; font-weight:500; }
+  main { padding:40px 60px 30px; }
+  h2 { font-family:'Source Serif 4',Georgia,serif; font-size:24px; font-weight:700;
+    margin:38px 0 14px; padding-bottom:9px; border-bottom:2px solid var(--line);
+    display:flex; align-items:baseline; gap:12px; break-after:avoid; }
+  h2 .h2num { font-family:'Inter',sans-serif; font-size:13px; font-weight:700; color:#fff;
+    background:var(--blue); border-radius:7px; padding:3px 9px; flex:none; }
+  h3 { font-family:'Source Serif 4',Georgia,serif; font-size:18px; font-weight:600;
+    margin:26px 0 10px; color:var(--blue-d); break-after:avoid; }
+  h3 .h3num { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber);
+    background:#fdf6e3; border:1px solid #eddca8; border-radius:5px; padding:2px 7px; margin-right:4px; }
+  p { margin:0 0 13px; text-align:justify; }
+  .rule { height:1px; background:var(--line); margin:30px 0; }
+  strong { font-weight:650; color:#0b1220; }
+  .lnk { color:var(--blue); text-decoration:none; border-bottom:1px solid #bcd3e8; }
+  .inline-code { font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#0f3f6e;
+    background:#eef4fb; border:1px solid #d4e4f2; border-radius:5px; padding:1px 5px; }
+  .quote { margin:16px 0; padding:14px 20px; background:#f8fafc;
+    border-left:4px solid var(--blue); border-radius:0 9px 9px 0;
+    font-family:'Source Serif 4',serif; font-size:16px; }
+  .bullets, .steps { margin:0 0 14px; padding-left:22px; }
+  .bullets li, .steps li { margin-bottom:7px; }
+  .bullets li::marker { color:var(--blue); }
+  .steps li::marker { color:var(--amber); font-weight:700; }
+  .tbl-wrap { margin:16px 0 20px; border:1px solid var(--line); border-radius:11px;
+    overflow:hidden; break-inside:avoid; }
+  table { width:100%; border-collapse:collapse; font-size:13.6px; }
+  thead th { background:linear-gradient(180deg,#1c3d5a,#15304a); color:#fff; font-weight:600;
+    text-align:left; padding:10px 13px; font-size:12.5px; letter-spacing:.03em; }
+  tbody td { padding:9px 13px; border-top:1px solid var(--line); vertical-align:top; }
+  tbody tr:nth-child(even) { background:#f8fafc; }
+  td:first-child { font-weight:600; color:#152a41; }
+  .codeblock { background:#0f172a; color:#dbe7f5; border-radius:11px; padding:15px 18px;
+    overflow:hidden; margin:16px 0 18px; break-inside:avoid;
+    font-family:'JetBrains Mono',monospace; font-size:12.8px; line-height:1.62; }
+  .codeblock code { white-space:pre-wrap; }
+  .fig-card { margin:20px 0 22px; padding:16px; background:#fff; border:1px solid var(--line);
+    border-radius:13px; break-inside:avoid; text-align:center;
+    box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .fig-svg { width:100%; height:auto; display:block; }
+  .fig-card figcaption { font-size:12.2px; color:var(--muted); margin-top:11px; text-align:left;
+    border-top:1px dashed var(--line); padding-top:9px; }
+  .fig-card figcaption strong { color:#33455e; }
+  .mermaid { display:flex; justify-content:center; }
+  .mermaid svg { max-width:100%; height:auto; }
+  .mermaid .muted { font-size:.82em; opacity:.72; }
+  .paper-foot { margin-top:26px; padding:18px 60px 34px; border-top:1px solid var(--line);
+    font-size:11.8px; color:var(--muted); background:#f8fafc; }
+  .paper-foot strong { color:#33455e; }
+  @page { size:A4; margin:15mm 14mm 16mm; }
+  @media print {
+    body { background:#fff; font-size:10.6pt; line-height:1.55; }
+    .paper { max-width:none; }
+    .cover { padding:34px 34px 26px; break-after:page; }
+    .cover h1 { font-size:29pt; }
+    .tagline { font-size:12.5pt; }
+    main { padding:0 34px; }
+    h2 { font-size:15pt; margin:20px 0 9px; }
+    h3 { font-size:12pt; margin:14px 0 7px; }
+    .tbl-wrap, .codeblock, .fig-card, .quote { break-inside:avoid; }
+    h2, h3 { break-after:avoid; }
+    .paper-foot { padding:12px 34px 0; }
+  }
+  @media screen and (max-width: 640px) {
+    .cover { padding:36px 22px 32px !important; }
+    main { padding-left:22px !important; padding-right:22px !important; }
+    p, li { text-align:left !important; }
+    .paper-foot { padding-left:22px; padding-right:22px; }
+    p, li, a { overflow-wrap:anywhere; }
+    .tbl-wrap { overflow-x:auto; }
+    .tbl-wrap table { min-width:470px; }
+    .tbl-wrap th, .tbl-wrap td { padding:8px 9px; }
+  }
+</style></head>
+<body>
+<div class="paper">
+  <header class="cover">
+    <div class="kicker">White Paper &middot; Preprint &middot; Exon Software Solutions</div>
+    <h1>Ledger-Driven Development:<br/><em>Spec&ndash;Code Co-evolution</em><br/>with Revertible Creativity</h1>
+    <p class="tagline">The Spec is a Ledger.</p>
+    <div class="cover-meta">
+      <div><span class="cm-k">Author</span><span class="cm-v">Dr. Ishantha Siribaddana &middot; PhD, DBA, PGDip(IT), BSc(Chem Sp), SCJP</span></div>
+      <div><span class="cm-k">Role</span><span class="cm-v">Founder &amp; Chairman</span></div>
+      <div><span class="cm-k">Affiliation</span><span class="cm-v">Exon Software Solutions — Colombo, Sri Lanka</span></div>
+      <div><span class="cm-k">Version</span><span class="cm-v">1.0 · White Paper (Preprint)</span></div>
+      <div><span class="cm-k">Date</span><span class="cm-v">October 2026</span></div>
+      <div><span class="cm-k">ORCID</span><span class="cm-v">0009-0002-7719-1282</span></div>
+      <div><span class="cm-k">DOI</span><span class="cm-v"><a href="https://doi.org/10.5281/zenodo.23218616" style="color:#cfe2f3;text-decoration:none;border-bottom:1px solid #cfe2f3;">10.5281/zenodo.23218616</a></span></div>
+    </div>
+  </header>
+  <main><h2>Abstract</h2>
+<p>Spec-driven development promised to discipline AI-assisted software work: write the specification first, derive the code, keep the two in agreement. In practice the spec is abandoned within weeks — code drifts, the document becomes fiction, and every agent that later reads it builds on a lie.</p>
+<p>This paper presents <strong>Ledger-Driven Development (LDD)</strong>, a working model built and run at Exon Software Solutions. Its premise is a single principle: <strong>reversibility makes freedom safe.</strong> The specification is not a contract that forbids deviation; it is a ledger that records every deviation, classifies it, and makes it revertible. Creativity is unrestricted inside the sandbox — the guardrail is traceability, not restriction. Spec and code grow together, guarded by a journal, a deviation taxonomy, a commit convention, revert anchors, and one escalation gate that keeps directional changes with the project owner.</p>
+<p>The model adds a governance layer that spec-driven development lacks: a ten-record system in which every working session writes an auditable trail — what happened, why, and how it was verified — so that a project built largely by AI agents remains reviewable by a human owner who did not watch every line.</p>
+<div class="rule"></div>
+<h2><span class="h2num">1</span><span class="h2txt">Introduction — the drift problem</span></h2>
+<p><strong>Drift</strong> is what happens when the specification and the code stop agreeing: the document describes one system, the program implements another. It is the central failure this paper addresses. AI coding agents changed who writes software, but not how it decays. An agent that writes code in the morning forgets it by afternoon; the next session reconstructs intent from whatever files remain. Three failure modes recur:</p>
+<ol class="steps"><li><strong>Spec decay.</strong> The design document written at kickoff is stale by the second sprint. Nobody updates it because &quot;we&#x27;ll fix it later&quot; never happens.</li><li><strong>Re-litigation.</strong> Settled decisions — engine choice, schema shape, delivery mechanism — are silently re-opened by a new session with no memory of why they were locked.</li><li><strong>Invisible deviation.</strong> The code departs from intent one reasonable edit at a time. Each step looks harmless; the sum is a different system. By the time the divergence is noticed, nobody can say which commit crossed the line, so nothing can be cleanly reverted.</li></ol>
+<p>The industry answer so far has been <em>more specification</em> — stricter templates, bigger design docs. That fails for a simple reason: <strong>a contract that punishes deviation encourages hidden deviation.</strong> Developers and agents route around it, and the document drifts anyway — now dishonestly.</p>
+<p>We took the opposite position. The problem is not that specs change; it is that changes are <strong>unrecorded</strong>. Make every change traceable and revertible, and the spec can be allowed to evolve — even welcome creativity — without ever losing the project.</p>
+<h2><span class="h2num">2</span><span class="h2txt">The principle — reversibility makes freedom safe</span></h2>
+<p>Git demonstrated the principle over two decades ago: developers experiment freely on branches <em>because</em> rollback exists. The freedom is not in spite of the history — it is <strong>because of</strong> it. A safe undo is a licence to explore.</p>
+<p>LDD extends that same principle <strong>one level up, to the specification itself</strong>. If every deviation from the spec is recorded in the same step, classified, and revertible to a known-good anchor, then creativity does not need permission — it needs a ledger.</p>
+<p>The construction industry has run this model for a century. The architect&#x27;s drawing states <em>intent</em>; the bill of quantities and the variation register record what was <em>actually built</em>; small variations are approved on site, but any change to the design goes back to the architect. Nobody pretends the building will match the drawing exactly — they keep a ledger precise enough that the building is always explainable, and always correctable.</p>
+<p>Our model treats the build specification as that real-time BOQ.</p>
+<h2><span class="h2num">3</span><span class="h2txt">The model</span></h2>
+<figure class="fig-card"><div class="fig-svg-wrap"><svg class="fig-svg" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#444"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d4f"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <text x="500" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#111">The Ledger-Driven Development loop</text>
+  <text x="500" y="64" text-anchor="middle" font-size="14" font-style="italic" fill="#555">every deviation is recorded, classified, and revertible</text>
+
+  <!-- Row A: spec -> code -> journal -->
+  <rect x="40" y="90" width="180" height="90" rx="12" fill="#eef4fb" stroke="#3a6ea5" stroke-width="2"/>
+  <text x="130" y="130" text-anchor="middle" font-size="16" font-weight="bold" fill="#1c3d5a">Spec</text>
+  <text x="130" y="152" text-anchor="middle" font-size="12" fill="#456">intent + acceptance tests</text>
+
+  <rect x="400" y="90" width="180" height="90" rx="12" fill="#eef4fb" stroke="#3a6ea5" stroke-width="2"/>
+  <text x="490" y="130" text-anchor="middle" font-size="16" font-weight="bold" fill="#1c3d5a">Code</text>
+  <text x="490" y="152" text-anchor="middle" font-size="12" fill="#456">built to the spec</text>
+
+  <rect x="770" y="90" width="180" height="90" rx="12" fill="#fdf6e3" stroke="#b58900" stroke-width="2"/>
+  <text x="860" y="130" text-anchor="middle" font-size="16" font-weight="bold" fill="#6b5000">Journal</text>
+  <text x="860" y="152" text-anchor="middle" font-size="12" fill="#7a6420">PROGRESS.md · append-only</text>
+
+  <line x1="220" y1="135" x2="392" y2="135" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="306" y="125" text-anchor="middle" font-size="12" fill="#333">implement</text>
+
+  <line x1="580" y1="135" x2="762" y2="135" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="671" y="125" text-anchor="middle" font-size="12" fill="#333">record at every gate</text>
+
+  <!-- Code -> Classify -->
+  <line x1="490" y1="180" x2="490" y2="252" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="502" y="222" font-size="12" fill="#333">deviation found</text>
+
+  <!-- Classify box -->
+  <rect x="400" y="260" width="180" height="90" rx="12" fill="#f3eefb" stroke="#6a4fa3" stroke-width="2"/>
+  <text x="490" y="288" text-anchor="middle" font-size="14" font-weight="bold" fill="#3d2a68">Classify deviation</text>
+  <text x="490" y="311" text-anchor="middle" font-size="11" fill="#54407f">DEV:enhancement</text>
+  <text x="490" y="327" text-anchor="middle" font-size="11" fill="#54407f">DEV:correction</text>
+  <text x="490" y="343" text-anchor="middle" font-size="11" fill="#54407f">DEV:experiment</text>
+
+  <!-- Classify -> Diamond -->
+  <line x1="490" y1="350" x2="490" y2="395" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Decision diamond -->
+  <polygon points="490,400 550,460 490,520 430,460" fill="#fdeeee" stroke="#b03030" stroke-width="2"/>
+  <text x="490" y="453" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a1f1f">Direction</text>
+  <text x="490" y="470" text-anchor="middle" font-size="12" font-weight="bold" fill="#7a1f1f">change?</text>
+
+  <!-- Diamond yes-branch: Owner approval (straight down, own lane) -->
+  <line x1="490" y1="520" x2="490" y2="552" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="502" y="540" font-size="12" fill="#333">yes</text>
+
+  <!-- Diamond no-branch: proceed freely (to the right) -->
+  <line x1="550" y1="460" x2="700" y2="460" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="625" y="448" text-anchor="middle" font-size="12" fill="#333">no → proceed freely</text>
+
+  <!-- Owner approval box -->
+  <rect x="390" y="560" width="200" height="90" rx="12" fill="#fff4e5" stroke="#c07a1a" stroke-width="2"/>
+  <text x="490" y="590" text-anchor="middle" font-size="14" font-weight="bold" fill="#7a4c05">Owner approval</text>
+  <text x="490" y="612" text-anchor="middle" font-size="11" fill="#8a5c15">locked decisions · user claims</text>
+  <text x="490" y="630" text-anchor="middle" font-size="11" fill="#8a5c15">consent / money rules</text>
+
+  <!-- Journal -> Revert anchor -->
+  <line x1="860" y1="180" x2="860" y2="252" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="850" y="220" text-anchor="end" font-size="12" fill="#333">tag verified green state</text>
+
+  <!-- Revert anchor box -->
+  <rect x="770" y="260" width="180" height="90" rx="12" fill="#eaf7ee" stroke="#2e7d4f" stroke-width="2"/>
+  <text x="860" y="295" text-anchor="middle" font-size="14" font-weight="bold" fill="#1c5233">Revert anchor</text>
+  <text x="860" y="320" text-anchor="middle" font-size="11" fill="#2e6b45">tag v0.x-&lt;feature&gt;-green</text>
+
+  <!-- Green feedback: approved change updates the spec in the same step -->
+  <path d="M 390 605 L 130 605 L 130 182" fill="none" stroke="#2e7d4f" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="118" y="400" text-anchor="middle" font-size="12" fill="#2e6b45" transform="rotate(-90 118 400)">spec updated in the same step</text>
+</svg>
+</div><figcaption><strong>Figure 1. The LDD loop. Each pass moves intent and implementation forward while keeping every departure recorded and revertible. Vector source: <code class="inline-code">figures/ldd-loop.svg</code></strong></figcaption></figure>
+<h3><span class="h3num">3.1</span> Ledger, not contract</h3>
+<div class="tbl-wrap"><table><thead><tr><th>Dimension</th><th>Contract model (classic SDD)</th><th>Ledger model (LDD)</th></tr></thead><tbody><tr><td>Deviation</td><td>Violation — prevented or punished</td><td>Variation — recorded, classified, revertible</td></tr><tr><td>Spec role</td><td>Prescriptive master</td><td>Living register of intent + as-built state</td></tr><tr><td>Creativity</td><td>Restricted to the spec</td><td>Free inside the sandbox</td></tr><tr><td>Control mechanism</td><td>Restriction</td><td>Traceability</td></tr><tr><td>Failure mode</td><td>Spec abandoned, hidden drift</td><td>Visible deviations, reversible course</td></tr></tbody></table></div>
+<figure class="fig-card"><div class="mermaid">flowchart LR
+  DEV[&quot;Every deviation from the spec&lt;br/&gt;is tagged at commit and journal time&quot;]
+  DEV --&gt; E[&quot;DEV:enhancement&lt;br/&gt;&lt;span class=&#x27;muted&#x27;&gt;code improved on the spec&lt;br/&gt;spec updated to match&lt;/span&gt;&quot;]
+  DEV --&gt; C[&quot;DEV:correction&lt;br/&gt;&lt;span class=&#x27;muted&#x27;&gt;the spec was wrong&lt;br/&gt;fixed together&lt;/span&gt;&quot;]
+  DEV --&gt; X[&quot;DEV:experiment&lt;br/&gt;&lt;span class=&#x27;muted&#x27;&gt;creative departure, unproven&lt;br/&gt;flagged for review&lt;/span&gt;&quot;]</div><figcaption>Figure 2. The deviation taxonomy &mdash; every departure from the spec is classified at commit and journal time.</figcaption></figure>
+<h3><span class="h3num">3.2</span> The deviation taxonomy</h3>
+<p>Every change that departs from the spec is tagged at commit and journal time:</p>
+<ul class="bullets"><li><strong><code class="inline-code">DEV:enhancement</code></strong> — the code improved on the spec; spec updated to match</li><li><strong><code class="inline-code">DEV:correction</code></strong> — the spec was wrong; fixed together</li><li><strong><code class="inline-code">DEV:experiment</code></strong> — a creative departure, unproven; flagged for review</li></ul>
+<p>Consequence: <code class="inline-code">git log</code> filtered by <code class="inline-code">DEV:</code> is the project&#x27;s <strong>variation register</strong> — a list of every creative leap, each individually revertible.</p>
+<figure class="fig-card"><div class="mermaid">flowchart TD
+  D[&quot;A change departs from the spec&quot;] --&gt; Q{&quot;Touches a locked decision,&lt;br/&gt;a user-facing claim, or a&lt;br/&gt;consent / money rule?&quot;}
+  Q --&gt;|No| F[&quot;Implementation-level deviation&lt;br/&gt;&lt;b&gt;proceed freely&lt;/b&gt;&quot;]
+  Q --&gt;|Yes| G[&quot;Direction change&lt;br/&gt;&lt;b&gt;owner approval required&lt;/b&gt;&quot;]
+  F --&gt; T[&quot;Tag DEV: and update the spec&lt;br/&gt;in the same commit&quot;]
+  G --&gt; A{&quot;Owner approves?&quot;}
+  A --&gt;|Yes| T
+  A --&gt;|No| X[&quot;Revert to the anchor&lt;br/&gt;or close as refused&quot;]</div><figcaption>Figure 3. The direction-change gate &mdash; implementation-level deviations flow freely; direction changes need the owner.</figcaption></figure>
+<h3><span class="h3num">3.3</span> The direction-change gate</h3>
+<p>Freedom has one boundary. Deviations that touch <strong>locked decisions, user-facing claims, or consent/money rules</strong> are not deviations — they are <em>direction changes</em>, and they require owner approval before proceeding. Implementation-level deviations proceed freely.</p>
+<p>This is the site-supervisor/architect split: variations are approved on site; design changes go back to the drawing board. The builder stays free; the building keeps its shape.</p>
+<h3><span class="h3num">3.4</span> Revert anchors</h3>
+<p>History is a river; you need banks. Every verified green state is tagged (<code class="inline-code">v0.x-&lt;feature&gt;-green</code>) and cited in the journal. &quot;Revert to the correct track&quot; becomes <code class="inline-code">git checkout &lt;tag&gt;</code> — a command, not an excavation.</p>
+<h2><span class="h2num">4</span><span class="h2txt">The mechanics — the ten-record system</span></h2>
+<p>LDD runs on ten small files at the project root. They are the workspace&#x27;s memory; an AI agent (or a new developer) that reads them on session start knows the project in seconds.</p>
+<div class="tbl-wrap"><table><thead><tr><th>File</th><th>Duty</th></tr></thead><tbody><tr><td><code class="inline-code">AGENTS.md</code></td><td>The rules — project facts, working rules, deviation rule, gates</td></tr><tr><td><code class="inline-code">BUILD-SPEC.md</code></td><td>The build blueprint — what to build + per-file acceptance tests</td></tr><tr><td><code class="inline-code">PROGRESS.md</code></td><td>The journal — append-only, source of truth, written at every gate</td></tr><tr><td><code class="inline-code">DECISIONS.md</code></td><td>Locked choices + why + the condition that would reopen them</td></tr><tr><td><code class="inline-code">TASK-PLAN.md</code></td><td>Phases → tasks → steps, plus an Open Questions parking lot</td></tr><tr><td><code class="inline-code">CODE-FIX-PLAN.md</code></td><td>The code work list in priority order</td></tr><tr><td><code class="inline-code">DATABASE.md</code></td><td>The data dictionary — one entry per table, synced with migrations</td></tr><tr><td><code class="inline-code">CAPA.md</code></td><td>Nonconformity register — root cause, corrective, preventive, verified</td></tr><tr><td><code class="inline-code">SKILLS.md</code></td><td>SOPs — how a repeated process is done, every time</td></tr><tr><td><code class="inline-code">README.md</code></td><td>Front door — runbook + dependency registry (names, never secrets)</td></tr></tbody></table></div>
+<p>The ten files are created once, at project start, in a <strong>Bootstrap</strong> step that runs before the first gate (M0). Bootstrap creates <em>structure</em> only — it never invents project content it was not given.</p>
+<p>Two discipline rules keep the system alive:</p>
+<ul class="bullets"><li><strong>One journal, many views.</strong> <code class="inline-code">PROGRESS.md</code> is written at <em>every</em> milestone gate (session open, plan, deliverable, defect, reusable process, commit, session close). The other nine update only when their gate fires — this conditional-write rule is what keeps them high-signal instead of noise. Every journal entry carries a <strong><code class="inline-code">Views:</code></strong> field naming the record files the gate touched, or <code class="inline-code">none</code>. <strong>No view may be orphaned:</strong> a record file a gate should have updated but did not is a defect. This is what stops the other files from quietly going stale.</li><li><strong>The tie-break rule.</strong> When records disagree: PROGRESS wins on <em>what happened</em>; CODE-FIX-PLAN wins on <em>what happens next</em>; CAPA wins on <em>what broke</em>.</li></ul>
+<h3><span class="h3num">4.1</span> The commit taxonomy</h3>
+<pre class="codeblock"><code>SPEC:  intent change — spec only (no code yet)
+IMPL:  implementation — code that follows the spec exactly
+DEV:   deviation — code + spec updated in the same commit, tagged
+FIX:   fix — a defect repair, linked to a CAPA entry</code></pre>
+<p>The taxonomy makes a repository self-classifying. <code class="inline-code">git log</code> alone answers: <em>what was planned, what was improvised, what broke, and what was re-decided.</em></p>
+<figure class="fig-card"><div class="mermaid">flowchart LR
+  A[&quot;specified&quot;] --&gt; B[&quot;built&quot;] --&gt; C[&quot;as-built-verified&quot;]
+  C -.-&gt;|&quot;evidence required: a test passed,&lt;br/&gt;a page opened, a row written&quot;| C</div><figcaption>Figure 4. Status markers &mdash; <code class='inline-code'>built</code> does not mean working; only <code class='inline-code'>as-built-verified</code> claims that, and only with evidence.</figcaption></figure>
+<h3><span class="h3num">4.2</span> The drift rule and status markers</h3>
+<p>Each specified file carries a status — <code class="inline-code">specified → built → as-built-verified</code> — updated in the same step as the work. The <strong>drift rule</strong> is absolute: <em>the change is not complete until the spec matches.</em> Undocumented drift found later is treated as a defect and goes through CAPA — so the system does not just catch drift, it records <em>how</em> drift slips in and closes that door.</p>
+<p>A full replay of one session — a recorded deviation, its classification, a revert anchor, a refused direction change, and a defect closed through CAPA — is given as a worked example in the companion document (<code class="inline-code">Ledger-Driven-Development-example.md</code>).</p>
+<h2><span class="h2num">5</span><span class="h2txt">Application — the Exon internship programme</span></h2>
+<p>LDD is not theoretical. It is the working system under which Exon runs its internship operation:</p>
+<ul class="bullets"><li>The <strong>owner&#x27;s intern-management system</strong> (a BCNF database, PHP signup application, Dockerised MariaDB backend) is built to a blueprint spec (<code class="inline-code">BUILD-SPEC.md</code>) with per-file acceptance tests — the internal ledger.</li><li>Interns receive a <strong>general kit</strong> — the ten record files as templates — which they install in <em>their own</em> assigned projects on day one. Their AI environments inherit the discipline automatically.</li><li>The owner reviews an intern&#x27;s project by reading its journal, deviation log, and CAPA register — <strong>verifying work without watching every line.</strong></li></ul>
+<p>The programme is thereby also the model&#x27;s evidence engine: each intern cohort produces measurable data — deviation counts, revert events, CAPA recurrence — that will underpin a future empirical evaluation. The exact quantities, their definitions, and their sources in the record files are specified in the companion measurement plan (<code class="inline-code">Ledger-Driven-Development-metrics.md</code>), so the evaluation is reproducible rather than anecdotal.</p>
+<h2><span class="h2num">6</span><span class="h2txt">Position against prior practice</span></h2>
+<div class="tbl-wrap"><table><thead><tr><th>Practice</th><th>What it gets right</th><th>What LDD adds</th></tr></thead><tbody><tr><td>Waterfall change control</td><td>Discipline, sign-off</td><td>Freedom is preserved — control via traceability, not approval queues</td></tr><tr><td>Spec-driven development (Spec Kit, Kiro-style)</td><td>Spec-first, generated code</td><td>Spec survives contact with code — it evolves as a ledger instead of decaying as a contract</td></tr><tr><td>ADRs</td><td>Decisions recorded</td><td>&quot;Revisit if&quot; condition + enforcement via the direction-change gate</td></tr><tr><td>Conventional Commits</td><td>Parseable history</td><td>Commit types carry <em>spec relationship</em>, not just change kind</td></tr><tr><td>Unstructured agent use (&quot;vibe coding&quot;)</td><td>Speed, creativity</td><td>An auditable trail — the same speed, without the archaeology</td></tr></tbody></table></div>
+<h2><span class="h2num">7</span><span class="h2txt">Benefits and honest limits</span></h2>
+<p><strong>Benefits</strong></p>
+<ul class="bullets"><li>Creativity is never punished, so it is never hidden.</li><li>Any creative departure can be traced and individually reverted.</li><li>The spec is never abandoned — it is refreshed by the very deviations that would have killed a contract-model spec.</li><li>A non-coding owner can audit AI-built work through the journal alone.</li><li>The system is ten markdown files — zero tooling, zero licence, portable to any project and any agent.</li></ul>
+<p><strong>Limits</strong></p>
+<ul class="bullets"><li>Write discipline is real overhead. On throwaway prototypes it may exceed value — the irreducible core (PROGRESS + DECISIONS + CAPA) suffices there.</li><li>The model assumes an owner who can judge direction. Fully autonomous pipelines would need the gate automated.</li><li>Same-step spec sync is currently manual; a CI check comparing spec sections to built files is the natural next step.</li></ul>
+<h2><span class="h2num">8</span><span class="h2txt">Adoption path</span></h2>
+<ol class="steps"><li>Run the <strong>Bootstrap</strong> once — drop the ten record files into the project root and fill the <code class="inline-code">[FILL]</code> slots. Bootstrap creates <em>structure</em>, and must never invent project content it was not given. It runs before M0; every later gate follows it.</li><li>Write the BUILD-SPEC for the first deliverable — intent plus acceptance tests per file.</li><li>Adopt the commit taxonomy and the drift rule from day one.</li><li>Tag every green state; log every gate.</li><li>Gate direction changes to the owner; let everything else flow.</li></ol>
+<p>The complete kit — file templates, gate table, conditions — is published by Exon as the record-system kit for interns and is reusable verbatim.</p>
+<h2><span class="h2num">9</span><span class="h2txt">Conclusion</span></h2>
+<p>Spec-driven development asked the right question — <em>does the code match the intent?</em> — and answered it with a contract that reality always breaks. Ledger-Driven Development answers it differently: keep a ledger so precise that intent and implementation are never allowed to disagree, then let the developers be as creative as they like. Freedom was never the enemy of the spec. Unrecorded freedom was.</p>
+<p><strong>The spec is a ledger. Everything else follows.</strong></p>
+<div class="rule"></div>
+<p><em>Dr. Ishantha Siribaddana, PhD, DBA, PGDip(IT), BSc(Chem Sp), SCJP — Founder &amp; Chairman, Exon Software Solutions, research-based software company, Sri Lanka. Sister organisation of the Java Institute for Advanced Technology.</em></p>
+<p><em>ORCID: <a class="lnk" href="https://orcid.org/0009-0002-7719-1282">0009-0002-7719-1282</a></em></p>
+<p><em>Correspondence: info@exon.lk · exonsoftware.lk</em></p>
+<h2>References</h2>
+<ol class="steps"><li>Nygard, M. T. (2011). <em>Documenting Architecture Decisions.</em> Cognitect. https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions — the ADR practice compared in §6.</li><li>Conventional Commits specification, v1.0.0 (2020). https://www.conventionalcommits.org — the commit convention compared in §6.</li><li>GitHub Spec Kit. https://github.com/github/spec-kit — the spec-driven toolkit referenced in §6.</li><li>AWS Kiro. https://kiro.dev — the agentic spec-first IDE referenced in §6.</li><li>Meyer, B. (1992). Applying &quot;Design by Contract&quot;. <em>Computer</em>, 25(10), 40–51. https://doi.org/10.1109/2.161279 — the contract model critiqued in §1 and §3.1.</li><li>Knuth, D. E. (1984). Literate Programming. <em>The Computer Journal</em>, 27(2), 97–111. https://doi.org/10.1093/comjnl/27.2.97 — spec–code co-evolution lineage.</li><li>IEEE Std 828-2012, <em>Standard for Configuration Management in Systems and Software Engineering.</em> IEEE. https://doi.org/10.1109/IEEESTD.2012.6170935 — change-control background for §6.</li><li>ISO 9001:2015, <em>Quality management systems — Requirements.</em> ISO. https://www.iso.org/standard/62085.html — the corrective-action discipline behind CAPA (§4).</li><li>U.S. Food and Drug Administration. <em>21 CFR 820.100 — Corrective and Preventive Action.</em> https://www.ecfr.gov/current/title-21/section-820.100 — the regulatory CAPA construct adapted in §4.</li><li>Beck, K., et al. (2001). <em>Manifesto for Agile Software Development.</em> https://agilemanifesto.org — the responsiveness-to-change stance that LDD inherits and makes auditable.</li></ol>
+<h2>Competing Interests</h2>
+<p>The author is Founder &amp; Chairman of Exon Software Solutions, which develops and distributes the ten-record kit described in this paper. The method is offered commercially by the author&#x27;s organisation. No other competing interests are declared.</p>
+<h2>Data Availability</h2>
+<p>This is a methodological position paper; no primary datasets were generated. The programme metrics referenced in §5 (deviation counts, revert events, CAPA recurrence) will be reported in a future empirical evaluation, in aggregated and anonymised form.</p>
+<h2>Cite as</h2>
+<blockquote class="quote">Siribaddana, I. (2026). <em>Ledger-Driven Development: Spec-Code Co-evolution with Revertible Creativity</em> (White Paper v1.0). Exon Software Solutions. ORCID: 0009-0002-7719-1282. https://doi.org/10.5281/zenodo.23218616</blockquote>
+<h2>Licence &amp; Attribution</h2>
+<p>This work is licensed under <strong>Creative Commons Attribution 4.0 International (CC BY 4.0)</strong>. You may share and adapt it, including commercially, provided you give appropriate credit:</p>
+<blockquote class="quote"><em>Ledger-Driven Development: Spec-Code Co-evolution with Revertible Creativity</em> — Dr. Ishantha Siribaddana, Exon Software Solutions, 2026.</blockquote>
+<p><strong>&quot;Ledger-Driven Development&quot; and &quot;LDD&quot; are trademarks used by Exon Software Solutions to identify this method.</strong> The concepts described are free to use with attribution; the operational kits, templates, and tooling remain the property of Exon Software Solutions and are distributed under separate licence terms, available on request.</p>
+<p><em>Permanent archive / DOI: <a class="lnk" href="https://doi.org/10.5281/zenodo.23218616">10.5281/zenodo.23218616</a> — Zenodo.</em></p></main>
+  <footer class="paper-foot">
+    <strong>Ledger-Driven Development: Spec&ndash;Code Co-evolution with Revertible Creativity</strong><br/>
+    Dr. Ishantha Siribaddana, Exon Software Solutions, Sri Lanka &middot; October 2026 &middot; 1.0 · White Paper (Preprint)<br/>
+    Licensed under CC BY 4.0 &middot; ORCID 0009-0002-7719-1282
+  </footer>
+</div>
+<script>
+  mermaid.initialize({ startOnLoad:true, theme:'base', securityLevel:'loose',
+    fontFamily:'Inter, system-ui, sans-serif',
+    themeVariables:{ primaryColor:'#eef4fb', primaryTextColor:'#0f172a',
+      primaryBorderColor:'#3a6ea5', lineColor:'#64748b', secondaryColor:'#fdf6e3',
+      tertiaryColor:'#f8fafc', fontSize:'14px' },
+    flowchart:{ curve:'basis', padding:14, nodeSpacing:44, rankSpacing:52 } });
+</script>
+</body></html>
